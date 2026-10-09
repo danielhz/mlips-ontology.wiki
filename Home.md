@@ -6,7 +6,7 @@ This wiki is contributor-facing documentation: the design decisions behind the r
 
 ## Pages
 
-- [[OntoClean]] — the meta-categorisation layer: why every class carries a sortal / subordinate-sortal / role / reified-relation annotation, and the subsumption discipline that follows from it.
+- [[Meta-categorisation]] — the meta-categorisation layer: why every class carries a sortal / subordinate-sortal / role / reified-relation annotation, and the subsumption discipline that follows from it.
 - [[Class-mlips:Hyperparameter]] — per-class notes.
 
 ## Schema at a glance
@@ -19,7 +19,7 @@ This wiki is contributor-facing documentation: the design decisions behind the r
 | Training Data | `module/training` | the reference data: datasets, configurations, covered properties, sampling strategy, DFT and wave-function provenance |
 | Benchmark | `module/benchmark` | how accuracy is reported: studies, trained models, target materials, per-property accuracy metrics |
 | Cross-Module Properties | `module/cross` | the links that tie a run to its method and the model it produces, so a benchmark result traces back to its training data |
-| Meta-categorisation | `module/metasort` | the OntoClean-style annotation layer — see [[OntoClean]] |
+| Meta-categorisation | `module/metasort` | the OntoClean-style annotation layer — see [[Meta-categorisation]] |
 
 ## Where things live
 

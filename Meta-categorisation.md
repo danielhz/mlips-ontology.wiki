@@ -1,6 +1,6 @@
-# OntoClean in the MLIPs Ontology
+# Meta-categorisation in the MLIPs Ontology
 
-The MLIPs Ontology carries an explicit meta-categorisation layer: each of its classes is annotated with exactly one OntoClean-style *meta-category*. This page explains what that layer is, why it is there, which choices were made, how to check it, and what is still open.
+The MLIPs Ontology carries an explicit meta-categorisation layer: each of its classes is annotated with exactly one *meta-category*. This page explains what that layer is, why it is there, which choices were made, how to check it, and what is still open. The four meta-properties it rests on come from OntoClean; the vocabulary for the classes that form the base of the ontology — *kinds* and *subkinds* — comes from UFO and OntoUML.
 
 ## Why to use meta-categories?
 
@@ -53,7 +53,7 @@ Using an annotation property keeps the layer outside the OWL DL domain axioms: i
 
 `mlips:Role` and `mlips:ReifiedRelation` share a profile; they are kept distinct because they document different modelling intents, and only the second is in use (see [Open points](#open-points)).
 
-## The assignment
+## Meta-categories of the classes
 
 Every class carries one of the four annotations. Three of the meta-categories are in use; `mlips:Role` is not (see [Open points](#open-points)). To see the current distribution rather than read it here, run the first query under [Checking it yourself](#checking-it-yourself).
 
@@ -65,9 +65,12 @@ Only the top class of each branch is listed below. A subclass inherits its paren
 
 **Reified Relation.** `mlips:AccuracyMetric`, `mlips:BenchmarkResult`, `mlips:HyperparameterSetting`, `mlips:ReferenceSettings`. These exist because the underlying relations are n-ary and RDF is not: an `mlips:BenchmarkResult` is really a (model, material, metric) tuple, an `mlips:HyperparameterSetting` a (run, hyperparameter, value) tuple, and `mlips:ReferenceSettings` bundles the parameters of one calculation. Identifying such a node independently of its relata would be meaningless, hence `-I`.
 
-The top sortals are a stratum other frameworks name outright. In UFO and OntoUML they are *kinds* — rigid, independent sortals, each supplying its own identity principle — and their rigid specialisations are *subkinds* ([Guizzardi et al. 2015](https://doi.org/10.3233/AO-150157)). OntoClean's own notation makes the matching distinction between a class that *supplies* an identity criterion (`+O`) and one that merely carries an inherited one (`+I`); the classes listed above would be the `+O` ones, and the rigid classes together are what Welty and Guarino call the backbone taxonomy ([2001](https://doi.org/10.1016/S0169-023X(01)00030-1)). A kind-level stratum is meant to be pairwise disjoint, and this ontology does not yet say so: it carries a single `owl:disjointWith` axiom, between `mlips:MLIPMethod` and `mls:Algorithm`, and no `owl:AllDisjointClasses`. The base is disjoint by intent rather than by axiom.
-
 Note that `mlips:MetaSort` itself is annotated as a sortal, so the layer classifies its own vocabulary.
+
+## Kinds
+
+The top sortals are a stratum other frameworks name outright. In UFO and OntoUML they are *kinds* — rigid, independent sortals, each supplying its own identity principle — and their rigid specialisations are *subkinds* ([Guizzardi et al. 2015](https://doi.org/10.3233/AO-150157)). OntoClean's own notation makes the matching distinction between a class that *supplies* an identity criterion (`+O`) and one that merely carries an inherited one (`+I`); the sortals listed above would be the `+O` ones, and the rigid classes together are what Welty and Guarino call the backbone taxonomy ([2001](https://doi.org/10.1016/S0169-023X(01)00030-1)). A kind-level stratum is meant to be pairwise disjoint, and this ontology does not yet say so: it carries a single `owl:disjointWith` axiom, between `mlips:MLIPMethod` and `mls:Algorithm`, and no `owl:AllDisjointClasses`. The base is disjoint by intent rather than by axiom.
+
 
 ## Reading a reified relation
 
