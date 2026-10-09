@@ -1,6 +1,18 @@
 # OntoClean in the MLIPs Ontology
 
-The MLIPs Ontology carries an explicit meta-categorisation layer: **every one of its 36 classes is annotated with exactly one OntoClean-style meta-category**. This page explains what that layer is, which choices were made, how to check it, and what is still open.
+The MLIPs Ontology carries an explicit meta-categorisation layer: each of its classes is annotated with exactly one OntoClean-style *meta-category*. This page explains what that layer is, why it is there, which choices were made, how to check it, and what is still open.
+
+## Why to use meta-categories?
+
+The ontology describes a hyperparameter twice over, and the two descriptions are easy to conflate. `mlips:Hyperparameter` is the parameter a method declares: it has a name, a datatype, a permitted range and a default — the cutoff radius that MTP accepts, independently of anyone fitting anything with it. `mlips:HyperparameterSetting` is the choice made in one fitting run: that this run used that cutoff radius, at this value. In English a setting is a hyperparameter, so the pull towards writing `mlips:HyperparameterSetting rdfs:subClassOf mlips:Hyperparameter` is strong. Nothing in OWL objects, a reasoner stays satisfied, and the taxonomy looks better organised for it.
+
+It would nevertheless be wrong, and the damage is quiet rather than loud. `mlips:defaultValue`, `mlips:minValue` and `mlips:maxValue` describe what a method permits; they have nothing to say about a value already chosen, so across the merged class they would be undefined for most of the extension. Asking which hyperparameters a method accepts would return the per-run choices next to the declarations, and since every encoded paper contributes many settings and few declarations, the answer would be swamped by exactly what the question excludes.
+
+Without a meta-categorisation layer, saying so is a domain argument. You explain what a hyperparameter is, what a run is, and why the two should not be merged — and then you make the case again the next time someone proposes a similar shortcut, for a benchmark result under a benchmark study, or a settings bundle under the calculation it configures. Every case is relitigated on its merits, and a reviewer who knows RDF but not interatomic potentials has no way into the discussion.
+
+The meta-categories replace that argument with a check. `mlips:Hyperparameter` is a sortal: two hyperparameters can be told apart by what they are, a method and a parameter name. `mlips:HyperparameterSetting` is a reified relation: it stands for a run, a hyperparameter and a value taken together, and with those edges removed there is nothing left to tell one node from another. Because identity criteria are inherited downwards, a class that supplies one cannot sit above a class that supplies none, which rules the proposed subsumption out on its own — no appeal to what a hyperparameter is, and the same check settles the other cases the same way.
+
+What the layer does not do is enforce this. `mlips:metaSort` is an annotation property, so a violating subsumption remains legal OWL and a reasoner will still accept it. The check is a query someone has to run; see [Checking it yourself](#checking-it-yourself).
 
 ## Background
 
@@ -13,10 +25,10 @@ OntoClean (Guarino and Welty) evaluates a taxonomy not by what its classes mean 
 
 The payoff is a set of constraints on subsumption that catch modelling errors mechanically, independent of domain knowledge. Four of them are checked here:
 
-1. An anti-rigid class cannot subsume a rigid one (`~R` cannot subsume `+R`).
-2. A class with no identity criterion of its own cannot subsume one that has one (`-I` cannot subsume `+I`).
-3. A class without unity cannot subsume one with unity (`-U` cannot subsume `+U`).
-4. A dependent class cannot subsume an independent one (`+D` cannot subsume `-D`).
+1. An anti-rigid class cannot subsume a rigid one (`~R` above `+R`): the instances of the subclass would have to belong essentially to a class nothing belongs to essentially.
+2. A class that supplies an identity criterion cannot subsume one that supplies none (`+I` above `-I`): identity criteria are inherited downwards, since whatever individuates the instances of a class also individuates the instances of its subclasses.
+3. A class whose instances are never wholes cannot subsume one whose instances always are (`~U` above `+U`).
+4. A dependent class cannot subsume an independent one (`+D` above `-D`): dependence is inherited downwards in the same way.
 
 ## How this ontology applies it
 
@@ -28,44 +40,38 @@ Rather than annotate each class with four separate meta-properties, the ontology
 
 Using an annotation property keeps the layer outside the OWL DL domain axioms: it documents and licenses review without adding entailments, and a reasoner over the domain schema is unaffected by it.
 
-| Meta-category | Profile | Reading |
-|---|---|---|
-| `mlips:Sortal` | `+R +I +U -D` | carries its own identity criteria, rigid, has unity, not externally dependent |
-| `mlips:SubordinateSortal` | `+R +I +U +D` | rigid and identity-bearing, but its instances depend existentially on a parent entity |
-| `mlips:Role` | `~R -I -U +D` | roles played by sortal individuals, identity inherited from the carrier, existentially dependent on it |
-| `mlips:ReifiedRelation` | `~R -I -U +D` | reifies an n-ary relation between sortals; instances have no identity outside their relata |
+| Meta-category             | Profile       | Reading                                                                                                |
+|---------------------------|---------------|--------------------------------------------------------------------------------------------------------|
+| `mlips:Sortal`            | `+R +I +U -D` | carries its own identity criteria, rigid, has unity, not externally dependent                          |
+| `mlips:SubordinateSortal` | `+R +I +U +D` | rigid and identity-bearing, but its instances depend existentially on a parent entity                  |
+| `mlips:Role`              | `~R -I -U +D` | roles played by sortal individuals, identity inherited from the carrier, existentially dependent on it |
+| `mlips:ReifiedRelation`   | `~R -I -U +D` | reifies an n-ary relation between sortals; instances have no identity outside their relata             |
 
 `Role` and `ReifiedRelation` share a profile; they are kept distinct because they document different modelling intents, and only the second is in use (see [Open points](#open-points)).
 
 ## The assignment
 
-| Meta-category | Classes |
-|---|---|
-| Sortal | 25 |
-| Subordinate Sortal | 5 |
-| Reified Relation | 6 |
-| Role | 0 |
-| **Total** | **36** |
+Every class carries one of the four annotations. Three of the meta-categories are in use; `Role` is not (see [Open points](#open-points)). To see the current distribution rather than read it here, run the first query under [Checking it yourself](#checking-it-yourself).
 
-**Sortal (25).** `ArchitecturalHyperparameter`, `AtomicConfiguration`, `AtomicEnvironmentDescriptor`, `BenchmarkStudy`, `CoveredProperty`, `DatasetProvenance`, `DftBasisSet`, `FunctionalForm`, `Hyperparameter`, `Library`, `LossFunction`, `MLIPMethod`, `MaterialSystem`, `MetaSort`, `MetricProperty`, `MetricType`, `PhysicalHyperparameter`, `PseudopotentialType`, `SamplingStrategy`, `SimulationType`, `TrainedModel`, `TrainingDataset`, `TrainingHyperparameter`, `WfMethod`, `XCFunctional`.
+**Sortal.** `ArchitecturalHyperparameter`, `AtomicConfiguration`, `AtomicEnvironmentDescriptor`, `BenchmarkStudy`, `CoveredProperty`, `DatasetProvenance`, `DftBasisSet`, `FunctionalForm`, `Hyperparameter`, `Library`, `LossFunction`, `MLIPMethod`, `MaterialSystem`, `MetaSort`, `MetricProperty`, `MetricType`, `PhysicalHyperparameter`, `PseudopotentialType`, `SamplingStrategy`, `SimulationType`, `TrainedModel`, `TrainingDataset`, `TrainingHyperparameter`, `WfMethod`, `XCFunctional`.
 
-**Subordinate Sortal (5).** `DFTCalculation`, `Implementation`, `MLIPRun`, `ReferenceCalculation`, `WaveFunctionCalculation`. Each is a rigid, identity-bearing entity that cannot exist on its own: an `Implementation` exists only as an implementation of some method in some library, an `MLIPRun` only as the fitting of some method on some dataset, a `ReferenceCalculation` only as the calculation that produced some dataset's labels.
+**Subordinate Sortal.** `DFTCalculation`, `Implementation`, `MLIPRun`, `ReferenceCalculation`, `WaveFunctionCalculation`. Each is a rigid, identity-bearing entity that cannot exist on its own: an `Implementation` exists only as an implementation of some method in some library, an `MLIPRun` only as the fitting of some method on some dataset, a `ReferenceCalculation` only as the calculation that produced some dataset's labels.
 
-**Reified Relation (6).** `AccuracyMetric`, `BenchmarkResult`, `DFTSettings`, `HyperparameterSetting`, `ReferenceSettings`, `WaveFunctionSettings`. These exist because the underlying relations are n-ary and RDF is not: a `BenchmarkResult` is really a (model, material, metric) tuple, a `HyperparameterSetting` a (run, hyperparameter, value) tuple, and `DFTSettings` bundles the parameters of one calculation. Identifying such a node independently of its relata would be meaningless, hence `-I`.
+**Reified Relation.** `AccuracyMetric`, `BenchmarkResult`, `DFTSettings`, `HyperparameterSetting`, `ReferenceSettings`, `WaveFunctionSettings`. These exist because the underlying relations are n-ary and RDF is not: a `BenchmarkResult` is really a (model, material, metric) tuple, a `HyperparameterSetting` a (run, hyperparameter, value) tuple, and `DFTSettings` bundles the parameters of one calculation. Identifying such a node independently of its relata would be meaningless, hence `-I`.
 
 Note that `MetaSort` itself is annotated as a sortal, so the layer classifies its own vocabulary.
 
 ## Reading a reified relation
 
-The reified relations are the smallest group of classes and the largest part of the data: the three most populous classes in the live graph are all reified relations — `HyperparameterSetting` (3,432 instances), `AccuracyMetric` (2,051), and `BenchmarkResult` (1,170). That combination deserves to be stated plainly, because a `-I` class really is harder to read than a sortal. There is nothing to inspect *inside* a `BenchmarkResult`; its IRI is an artefact of encoding rather than a name for anything in the world, and a document view that presents it like a sortal invites the reader to look for an essence that is not there.
+The reified relations are the smallest group of classes and the largest part of the data: the most populous classes in the graph are all reified relations — `HyperparameterSetting`, `AccuracyMetric` and `BenchmarkResult` — and that gap widens with every paper encoded. The combination is worth stating plainly, because a `-I` class really is harder to read than a sortal. There is nothing to inspect *inside* a `BenchmarkResult`; its IRI is an artefact of encoding rather than a name for anything in the world, and a document view that presents it like a sortal invites the reader to look for an essence that is not there.
 
 A reified relation is read through its edges instead. For `BenchmarkResult` the tuple is recovered as: `mlips:evaluatesModel` (which `TrainedModel`), `mlips:targetMaterial` (on which `MaterialSystem`), `mlips:hasAccuracyMetric` (with which `AccuracyMetric` values), and `mlips:isResultOf` (within which `BenchmarkStudy`). The two shortcut properties `mlips:usesAlgorithm` and `mlips:usesTrainingData` exist for results that are reported without a resolvable run. Take those edges away and nothing remains, which is precisely what `-I` and `-U` record.
 
 This was noted in an annotation left on the term itself on 2026-10-09: that `BenchmarkResult` is difficult to understand because its sort is a reified relation, and that reified relations may be worth presenting differently. The modelling is not what is in question — the underlying relation genuinely is n-ary, and RDF is binary — so this is a presentation question about the document view, and it is open.
 
-## Subsumption is clean
+## Subsumption discipline
 
-The ontology asserts seven `rdfs:subClassOf` relations between its own classes, and **every one stays inside a single meta-category**, so none of the four constraints above can be violated:
+Every `rdfs:subClassOf` relation the ontology asserts between its own classes stays inside a single meta-category, so none of the four constraints above can be violated:
 
 | Subclass | Superclass | Meta-categories |
 |---|---|---|
@@ -77,7 +83,7 @@ The ontology asserts seven `rdfs:subClassOf` relations between its own classes, 
 | `DFTSettings` | `ReferenceSettings` | Reified Relation <: Reified Relation |
 | `WaveFunctionSettings` | `ReferenceSettings` | Reified Relation <: Reified Relation |
 
-That the hierarchy is shallow is itself a consequence of taking the constraints seriously: the temptation to hang a reified relation under a sortal (for instance to make `BenchmarkResult` a kind of `BenchmarkStudy`, or `HyperparameterSetting` a kind of `Hyperparameter`) is exactly what rule 2 forbids, and those links are absent.
+That the hierarchy is shallow is itself a consequence of taking the constraints seriously. The links that are missing are the informative ones: each place where a reified relation could have been hung under a sortal is a place where rule 2 applies, and the shortcut was not taken.
 
 ## Checking it yourself
 
@@ -134,8 +140,8 @@ These are known and deliberate, recorded here so they are not rediscovered as bu
 - **The reduced scheme loses expressivity.** Bundling R/I/U/D into four named profiles cannot express profiles outside those four, and the distinction OntoClean draws between anti-rigid (`~R`) and merely non-rigid (`-R`) is not available. No class has needed a fifth profile so far.
 - **Identity criteria are annotated, not stated.** `+I` records that a class supplies a criterion; it does not say what the criterion is. The candidate identifiers per class, and the duplicate instances that result from not yet enforcing them, are documented separately in `artifacts/kg/IDENTITY.md`, with the method-identity convention in `artifacts/kg/METHODS.md`.
 - **Dependence is not axiomatised.** `+D` is documentation; no OWL cardinality axiom forces a dependent instance to be linked to its carrier. SHACL shapes, not the meta-categorisation, are where such a constraint would go.
-- **Classes defined elsewhere are out of scope.** The six reused external classes (`qudt:Unit`, `mls:Algorithm`, `mls:Run`, `schema:Organization`, `schema:Person`, `schema:ScholarlyArticle`) and the companion `cq:CompetencyQuestion` vocabulary carry no `mlips:metaSort`. Annotating a class defined elsewhere would assert a meta-category on someone else's term, so the layer is confined to the 36 classes this ontology defines.
-- **Four classes have no instances.** `AtomicConfiguration`, `ArchitecturalHyperparameter`, `PhysicalHyperparameter`, and `TrainingHyperparameter` are annotated as sortals but are empty in the live graph: hyperparameters are instantiated against the parent `Hyperparameter` (243 instances) rather than its three subclasses, and `AtomicConfiguration` is present for alignment with CMSO's `AtomicStructure` but is exercised by no competency question. Whether to keep, justify, or drop each of them is an open v0.2.0 decision. An empty sortal is not an OntoClean violation — the meta-category constrains what instances *would* behave like — but it is a sign that the class is carrying no weight.
+- **Classes defined elsewhere are out of scope.** The six reused external classes (`qudt:Unit`, `mls:Algorithm`, `mls:Run`, `schema:Organization`, `schema:Person`, `schema:ScholarlyArticle`) and the companion `cq:CompetencyQuestion` vocabulary carry no `mlips:metaSort`. Annotating a class defined elsewhere would assert a meta-category on someone else's term, so the layer is confined to the classes this ontology defines itself.
+- **Four classes have no instances.** `AtomicConfiguration`, `ArchitecturalHyperparameter`, `PhysicalHyperparameter`, and `TrainingHyperparameter` are annotated as sortals but are empty in the live graph: hyperparameters are instantiated against the parent `Hyperparameter` rather than its three subclasses, and `AtomicConfiguration` is present for alignment with CMSO's `AtomicStructure` but is exercised by no competency question. Whether to keep, justify, or drop each of them is an open v0.2.0 decision. An empty sortal is not an OntoClean violation — the meta-category constrains what instances *would* behave like — but it is a sign that the class is carrying no weight.
 
 ## References
 
