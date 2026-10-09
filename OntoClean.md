@@ -14,13 +14,13 @@ The distinction is not idiosyncratic either. The ontology aligns each of the two
 
 Without a meta-categorisation layer, saying so is a domain argument. You explain what a hyperparameter is, what a run is, and why the two should not be merged — and then you make the case again the next time someone proposes a similar shortcut, for a benchmark result under a benchmark study, or a settings bundle under the calculation it configures. Every case is relitigated on its merits, and a reviewer who knows RDF but not interatomic potentials has no way into the discussion.
 
-The meta-categories replace that argument with a check. They are annotations on classes rather than on instances, and the two classes here get different ones. The class `mlips:Hyperparameter` is a sortal: any two of its instances can be told apart by what they are, a method and a parameter name. The class `mlips:HyperparameterSetting` is a reified relation: each of its instances stands for a run, a hyperparameter and a value taken together, and with those edges removed there is nothing left to tell one such instance from another. Because identity criteria are inherited downwards, a class that supplies one cannot sit above a class that supplies none, which rules the proposed subsumption out on its own — no appeal to what a hyperparameter is, and the same check settles the other cases the same way.
+The meta-categories replace that argument with a check. They are annotations on classes rather than on instances, and the two classes here get different ones. The class `mlips:Hyperparameter` is a *sortal*: any two of its instances can be told apart by what they are, a method and a parameter name. The class `mlips:HyperparameterSetting` is a *reified relation*: each of its instances stands for a run, a hyperparameter and a value taken together, and with those edges removed there is nothing left to tell one such instance from another. Because identity criteria are inherited downwards, a class that supplies one cannot sit above a class that supplies none, which rules the proposed subsumption out on its own — no appeal to what a hyperparameter is, and the same check settles the other cases the same way.
 
 What the layer does not do is enforce this. `mlips:metaSort` is an annotation property, so a violating subsumption remains legal OWL and a reasoner will still accept it. The check is a query someone has to run; see [Checking it yourself](#checking-it-yourself).
 
 ## Background
 
-OntoClean (Guarino and Welty) evaluates a taxonomy not by what its classes mean but by the behaviour of their instances, using four meta-properties:
+OntoClean ([Guarino and Welty 2002](https://doi.org/10.1145/503124.503150)) evaluates a taxonomy not by what its classes mean but by the behaviour of their instances, using four meta-properties:
 
 - **Rigidity (R)** — must an instance belong to the class for as long as it exists? `+R` rigid, `~R` anti-rigid (no instance belongs to it essentially), `-R` non-rigid.
 - **Identity (I)** — does the class supply a criterion for telling two of its instances apart? `+I` supplies one, `-I` does not.
@@ -149,5 +149,5 @@ These are known and deliberate, recorded here so they are not rediscovered as bu
 
 ## References
 
-- Nicola Guarino and Christopher Welty. *An Overview of OntoClean.* In Handbook on Ontologies, Springer, 2004.
-- Nicola Guarino and Christopher Welty. *Evaluating ontological decisions with OntoClean.* Communications of the ACM 45(2), 2002.
+- Nicola Guarino and Christopher Welty. *Evaluating ontological decisions with OntoClean.* Communications of the ACM 45(2):61–65, 2002. [doi:10.1145/503124.503150](https://doi.org/10.1145/503124.503150)
+- Nicola Guarino and Christopher A. Welty. *An Overview of OntoClean.* In Handbook on Ontologies, pages 151–171, Springer, 2004. [doi:10.1007/978-3-540-24750-0_8](https://doi.org/10.1007/978-3-540-24750-0_8) — second edition, 2009: [doi:10.1007/978-3-540-92673-3_9](https://doi.org/10.1007/978-3-540-92673-3_9)
