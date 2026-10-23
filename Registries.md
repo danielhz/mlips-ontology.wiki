@@ -68,7 +68,7 @@ Two consequences:
 
 ## On concon
 
-At the time of writing (2026-10-23) the files under `shared/` are not uploaded: the uploader (`artifacts/scripts/upload_to_concon.py`) sends the paper files as the `kg` graph and does not include `shared/`. Which named graph they go to is an open decision. Whichever it is, all three files should be uploaded together and next to the paper files, so that no link points at a node the server does not have.
+The three files under `shared/` go into the dataset's `kg` graph, together with the paper files (decided by Daniel on 2026-10-23): they are curated knowledge-graph content like the paper files and link to nodes in them. The uploader (`artifacts/scripts/upload_to_concon.py`) assembles the paper files and the shared files into the one `kg` unit, so concon needs no change. Until the uploader is changed and the next upload has run, the live `kg` graph still holds the paper files only (see the named-graph table on [[Home]]).
 
 ## Numbers at the time of writing (onto-mlips `main`, 2026-10-23)
 
