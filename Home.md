@@ -7,6 +7,7 @@ This wiki is contributor-facing documentation: the design decisions behind the r
 ## Pages
 
 - [[Meta-categorisation]] — the meta-categorisation layer: why every class carries a sortal / subordinate-sortal / role / reified-relation annotation, and the subsumption discipline that follows from it.
+- [[Registries]] — shared identity for methods, pretrained models and data sets: the registry CSV files, the generated files under `artifacts/kg/shared/` (`methods.ttl`, `datasets.ttl`, `origin-papers.ttl`) and how they link to the per-paper files.
 - [[Class-mlips:Hyperparameter]] — per-class notes.
 
 ## Schema at a glance
